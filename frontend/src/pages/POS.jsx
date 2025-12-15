@@ -23,6 +23,7 @@ const POS = () => {
         customer: null,
         cart: [],
         discount: 0,
+        taxRate: 0,
         paymentMethod: 'cash',
         paidAmount: '',
         changeReturned: '',
@@ -83,6 +84,7 @@ const POS = () => {
           customer: null,
           cart: [],
           discount: 0,
+          taxRate: 0,
           paymentMethod: 'cash',
           paidAmount: '',
           changeReturned: '',
@@ -148,6 +150,7 @@ const POS = () => {
       customer: null,
       cart: [],
       discount: 0,
+      taxRate: 0,
       paymentMethod: 'cash',
       paidAmount: '',
     };
@@ -241,7 +244,16 @@ const POS = () => {
   };
 
   const calculateTotal = () => {
-    return calculateSubtotal() - activeTab.discount;
+    const subtotal = calculateSubtotal();
+    const afterDiscount = subtotal - activeTab.discount;
+    const taxAmount = (afterDiscount * activeTab.taxRate) / 100;
+    return afterDiscount + taxAmount;
+  };
+
+  const calculateTaxAmount = () => {
+    const subtotal = calculateSubtotal();
+    const afterDiscount = subtotal - activeTab.discount;
+    return (afterDiscount * activeTab.taxRate) / 100;
   };
 
   // Customer management
@@ -286,6 +298,7 @@ const POS = () => {
       customer: null,
       cart: [],
       discount: 0,
+      taxRate: 0,
       paymentMethod: 'cash',
       paidAmount: '',
     });
@@ -397,6 +410,12 @@ const POS = () => {
             <td>Discount:</td>
             <td class="right">-₹${activeTab.discount.toFixed(2)}</td>
           </tr>
+          ${activeTab.taxRate > 0 ? `
+          <tr>
+            <td>Tax (${activeTab.taxRate}%):</td>
+            <td class="right">₹${calculateTaxAmount().toFixed(2)}</td>
+          </tr>
+          ` : ''}
           <tr class="bold">
             <td>Total:</td>
             <td class="right">₹${total.toFixed(2)}</td>
@@ -442,6 +461,7 @@ const POS = () => {
         total,
       })),
       discount: parseFloat(activeTab.discount) || 0,
+      taxRate: parseFloat(activeTab.taxRate) || 0,
       paidAmount: paid,
       paymentMethod: activeTab.paymentMethod,
       changeReturned: parseFloat(activeTab.changeReturned) || 0,
@@ -699,16 +719,39 @@ const POS = () => {
                 />
               </div>
 
+              {/* Tax Rate */}
+              <div className="mb-4">
+                <label className="block text-sm font-medium text-gray-700 mb-2">Tax Rate (%)</label>
+                <input
+                  type="number"
+                  value={activeTab.taxRate}
+                  onChange={(e) => updateTabData({ taxRate: parseFloat(e.target.value) || 0 })}
+                  min="0"
+                  max="100"
+                  step="0.01"
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                  placeholder="0.00"
+                />
+              </div>
+
               {/* Totals */}
               <div className="border-t border-gray-200 pt-4 mb-4 space-y-2">
                 <div className="flex justify-between text-sm">
                   <span className="text-gray-600">Subtotal:</span>
                   <span className="font-medium">₹{subtotal.toFixed(2)}</span>
                 </div>
-                <div className="flex justify-between text-sm">
-                  <span className="text-gray-600">Discount:</span>
-                  <span className="font-medium text-red-600">-₹{activeTab.discount.toFixed(2)}</span>
-                </div>
+                {activeTab.discount > 0 && (
+                  <div className="flex justify-between text-sm">
+                    <span className="text-gray-600">Discount:</span>
+                    <span className="font-medium text-red-600">-₹{activeTab.discount.toFixed(2)}</span>
+                  </div>
+                )}
+                {activeTab.taxRate > 0 && (
+                  <div className="flex justify-between text-sm">
+                    <span className="text-gray-600">Tax ({activeTab.taxRate}%):</span>
+                    <span className="font-medium">₹{calculateTaxAmount().toFixed(2)}</span>
+                  </div>
+                )}
                 <div className="flex justify-between text-lg font-bold border-t pt-2">
                   <span>Total:</span>
                   <span className="text-indigo-600">₹{total.toFixed(2)}</span>

@@ -209,6 +209,12 @@ const InvoiceDetail = () => {
                   <span className="font-medium text-red-600">-₹{invoice.discount.toFixed(2)}</span>
                 </div>
               )}
+              {invoice.taxRate > 0 && invoice.taxAmount > 0 && (
+                <div className="flex justify-between py-2 border-b">
+                  <span className="text-gray-600">Tax ({invoice.taxRate}%):</span>
+                  <span className="font-medium text-gray-900">₹{invoice.taxAmount.toFixed(2)}</span>
+                </div>
+              )}
               <div className="flex justify-between py-3 border-b-2 border-gray-300">
                 <span className="text-lg font-bold text-gray-900">Total Amount:</span>
                 <span className="text-lg font-bold text-indigo-600">

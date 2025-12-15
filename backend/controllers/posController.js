@@ -13,7 +13,7 @@ import { info, error } from "../utils/logger.js";
  */
 export const createInvoice = async (req, res) => {
   try {
-    const { customerId, items, discount = 0, paidAmount = 0, paymentMethod } = req.body;
+    const { customerId, items, discount = 0, taxRate = 0, paidAmount = 0, paymentMethod } = req.body;
 
     if (!items || items.length === 0)
       return res.status(400).json({ message: "No items in invoice" });
@@ -21,7 +21,9 @@ export const createInvoice = async (req, res) => {
     // Calculate totals
     let subtotal = 0;
     for (const it of items) subtotal += it.quantity * it.price;
-    const totalAmount = subtotal - discount;
+    const afterDiscount = subtotal - discount;
+    const taxAmount = (afterDiscount * taxRate) / 100;
+    const totalAmount = afterDiscount + taxAmount;
 
     // IMPORTANT: Walk-in customers cannot take due
     if (!customerId && paidAmount < totalAmount) {
@@ -111,6 +113,8 @@ export const createInvoice = async (req, res) => {
       items,
       subtotal,
       discount,
+      taxRate,
+      taxAmount,
       totalAmount,
       paidAmount: actualPaidAmount,
       paymentMethod,

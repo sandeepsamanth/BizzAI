@@ -52,7 +52,12 @@ export const generateInvoicePDF = async (invoiceData) => {
 
   // Totals
   doc.text(`Subtotal: ₹${invoiceData.subtotal.toFixed(2)}`);
-  doc.text(`Discount: ₹${invoiceData.discount.toFixed(2)}`);
+  if (invoiceData.discount > 0) {
+    doc.text(`Discount: -₹${invoiceData.discount.toFixed(2)}`);
+  }
+  if (invoiceData.taxRate > 0 && invoiceData.taxAmount > 0) {
+    doc.text(`Tax (${invoiceData.taxRate}%): ₹${invoiceData.taxAmount.toFixed(2)}`);
+  }
   doc.text(`Total Amount: ₹${invoiceData.totalAmount.toFixed(2)}`);
   doc.text(`Paid: ₹${invoiceData.paidAmount.toFixed(2)}`);
   doc.text(`Status: ${invoiceData.paymentStatus.toUpperCase()}`);
